@@ -1,8 +1,8 @@
 # Графики
 
-31 график подготовлен через viiiz2 с использованием HSE Sans. PNG размером 2400 × 1270 пикселей подходят для вставки в презентацию или текст. CSV можно открыть в viiiz2 для редактирования.
+43 графика подготовлен через viiiz2 с использованием HSE Sans. PNG размером 2400 × 1270 пикселей подходят для вставки в презентацию или текст. CSV можно открыть в viiiz2 для редактирования.
 
-Для краткого доклада подойдут графики 1, 11, 13, 20 и 28. Динамика биржевых фьючерсов показана на графиках 25 и 26.
+Для краткого доклада подойдут графики 1, 11, 13 и 20 по мировым данным и графики 36, 37 и 39 по Китаю. Графики 24, 28 и 29 относятся к дополнительному примеру Норвегии.
 
 | № | Тема | Файлы |
 | --- | --- | --- |
@@ -37,3 +37,15 @@
 | 29 | Изменение долларовых экспозиций в Норвегии | [PNG](png/29_norway_usd_exposure.png) · [CSV](input/29_norway_usd_exposure.csv) |
 | 30 | Монетарное золото и вложения в Treasuries | [PNG](png/30_gold_treasuries.png) · [CSV](input/30_gold_treasuries.csv) |
 | 31 | Золотые запасы официального сектора по оценке WGC | [PNG](png/31_wgc_gold_estimates.png) · [CSV](input/31_wgc_gold_estimates.csv) |
+| 32 | Валютные резервы Китая | [PNG](png/32_china_fx_reserves.png) · [CSV](input/32_china_fx_reserves.csv) |
+| 33 | Физический объём золотого резерва Китая | [PNG](png/33_china_gold_volume.png) · [CSV](input/33_china_gold_volume.csv) |
+| 34 | Стоимость золотого резерва Китая | [PNG](png/34_china_gold_value.png) · [CSV](input/34_china_gold_value.csv) |
+| 35 | Доля золота в официальных резервах Китая | [PNG](png/35_china_gold_reserve_share.png) · [CSV](input/35_china_gold_reserve_share.csv) |
+| 36 | Изменение стоимости золота Китая | [PNG](png/36_china_gold_price_quantity.png) · [CSV](input/36_china_gold_price_quantity.csv) |
+| 37 | Доля пары USD/CNY в обороте юаня | [PNG](png/37_china_usd_in_cny_turnover.png) · [CSV](input/37_china_usd_in_cny_turnover.csv) |
+| 38 | Оборот валютного рынка материкового Китая | [PNG](png/38_china_otc_instrument_volume.png) · [CSV](input/38_china_otc_instrument_volume.csv) |
+| 39 | Доля сделок с долларом по инструментам | [PNG](png/39_china_otc_usd_share.png) · [CSV](input/39_china_otc_usd_share.csv) |
+| 40 | Оборот фьючерсов USD/CNH на HKEX | [PNG](png/40_china_hkex_usdcnh_volume.png) · [CSV](input/40_china_hkex_usdcnh_volume.csv) |
+| 41 | Открытые позиции по фьючерсам USD/CNH | [PNG](png/41_china_hkex_usdcnh_open_interest.png) · [CSV](input/41_china_hkex_usdcnh_open_interest.csv) |
+| 42 | Доллар во внешних позициях банков Китая | [PNG](png/42_china_external_banks_usd.png) · [CSV](input/42_china_external_banks_usd.csv) |
+| 43 | Доллар в валютных резервах Китая | [PNG](png/43_china_reserve_usd_disclosures.png) · [CSV](input/43_china_reserve_usd_disclosures.csv) |
