@@ -1,0 +1,11 @@
+year,usd_pct,eur_pct,jpy_pct,gbp_pct,cad_pct,aud_pct,cny_pct,gold_pct,others_pct,source_url
+2016,83.46,4.42,2.13,2.6,4.35,2.59,0,0.7,-0.25,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2017,82.25,4.97,1.83,2.82,4.49,2.88,0,0.76,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2018,89.93,5.13,1.49,1.92,0.47,0.3,0,0.75,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2019,86.77,7.35,1.73,2.11,-0.12,0,1.1,0.94,0.12,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2020,86.03,7.85,1.72,2.02,0,0,1.21,1.19,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2021,80.34,5.04,1.93,3.47,1.01,0.97,4.99,2.25,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2022,80.42,4.74,1.86,3.15,1.01,0.92,5.37,2.52,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2023,79.99,5.24,1.8,3.58,1.01,0.98,4.8,2.6,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2024,78.45,5.23,1.73,3.69,1.05,0.99,5.31,3.55,0,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
+2025,72,6.6,2.24,2.8,1.73,1.27,5.94,7.19,0.23,https://www.bcb.gov.br/content/publications/irmr/international_reserves_management_report_2026.pdf#page=33
