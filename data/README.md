@@ -19,7 +19,7 @@
 
 **Биржевые данные.** Фьючерсы BIS отфильтрованы по квартальной частоте, валютному риску и всем биржам. Оборот U показывает среднедневной номинал, открытые позиции A — незакрытые контракты на конец квартала. Валютные разрезы Issue currency могут пересекаться. Русскоязычные подписи являются неофициальным переводом. [BIS, условия использования](https://data.bis.org/help/legal)
 
-**Материалы «Эконс».** Использована публикация [«Ликвидность или надежность: что выбирают центральные банки»](https://econs.online/articles/opinions/likvidnost-ili-nadezhnost-chto-vybirayut-tsentralnye-banki/). Полный текст публикаций [«Дедолларизация мировой экономики»](https://econs.online/articles/opinions/dedollarizatsiya-mirovoy-ekonomiki-v-poiskakh-novogo-ravnovesiya/) и [«Золото центробанков»](https://econs.online/articles/ekonomika/zoloto-tsentrobankov-tikhaya-gavan-v-trudnye-gody/) оказался недоступен. Расчёты сделаны по открытым статистическим источникам.
+**Материалы «Эконс».** При интерпретации использованы [«Ликвидность или надежность: что выбирают центральные банки»](https://econs.online/articles/opinions/likvidnost-ili-nadezhnost-chto-vybirayut-tsentralnye-banki/), [«Дедолларизация мировой экономики: в поисках нового равновесия»](https://econs.online/articles/opinions/dedollarizatsiya-mirovoy-ekonomiki-v-poiskakh-novogo-ravnovesiya/) и [«Почему центральные банки покупают золото»](https://econs.online/articles/details/pochemu-tsentralnye-banki-pokupayut-zoloto/). Полный текст [«Золото центробанков: тихая гавань в трудные годы»](https://econs.online/articles/ekonomika/zoloto-tsentrobankov-tikhaya-gavan-v-trudnye-gody/) остался недоступен. Расчёты выполнены по первичным статистическим данным.
 
 ## Китай
 
