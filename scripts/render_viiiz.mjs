@@ -11,6 +11,9 @@ const require = createRequire(resolve(viiiz, 'package.json'))
 const { rolldown } = await import(pathToFileURL(require.resolve('rolldown')).href)
 const echarts = require('echarts')
 const chartSpecs = JSON.parse(await readFile(new URL('../figures/charts.json', import.meta.url), 'utf8'))
+const selected = new Set(process.argv.slice(3))
+const activeSpecs = selected.size ? chartSpecs.filter(spec => selected.has(spec.slug.slice(0, 2))) : chartSpecs
+if (activeSpecs.length === 0) throw new Error('No matching graph numbers')
 const output = fileURLToPath(new URL('../figures/svg/', import.meta.url))
 
 const width = 1200
@@ -44,31 +47,40 @@ function makeConfig(defaults, spec, category, measures) {
   })
   const config = {
     ...defaults,
-    kind: spec.kind, xField: category, yField: measures[0], yFields: measures,
+    kind: spec.kind, barOrientation: spec.kind.startsWith('horizontal-') ? 'horizontal' : 'vertical', xField: category, yField: measures[0], yFields: measures,
     preferredDataSelection: { xField: category, yFields: measures, seriesField: '' },
     canvasWidth: width, canvasHeight: height, autoFitCanvas: false,
-    canvasBackground: '#FFFFFF', canvasMarginLeft: 72, canvasMarginRight: 55,
-    canvasMarginTop: 44, canvasMarginBottom: 26,
-    headerPlotGap: 22, headerLegendGap: 12, legendPlotGap: 15, plotFooterGap: 14,
+    canvasBackground: spec.theme === 'gold' ? '#FBF8F3' : '#FFFFFF', canvasMarginLeft: 66, canvasMarginRight: 49,
+    canvasMarginTop: 37, canvasMarginBottom: 28,
+    headerPlotGap: 19, headerLegendGap: 12, legendPlotGap: 14, plotFooterGap: 15,
     title: spec.title, subtitle: spec.subtitle, note: spec.note, source: spec.source,
     showTitle: true, showSubtitle: true, showNote: Boolean(spec.note), showSource: true,
-    showLegend: measures.length > 1, legendPosition: 'top',
-    showValues: spec.kind === 'bar' && spec.rows.length <= 8,
+    showLegend: measures.length > 1, legendPosition: spec.legendPosition ?? 'top',
+    showValues: spec.showValues ?? (['bar', 'horizontal-bar'].includes(spec.kind) && spec.rows.length <= 8),
+    missingMode: 'gap',
     palette: chartColors, color: chartColors[0],
-    yAxisMin: spec.yMin, yAxisMax: spec.yMax, showXTicks: false,
-    axisLineColor: '#A8B5C2', gridColor: '#D8E2EB', lineWidth: 3,
-    xAxisLabelRotate: 0, xAxisLabelOverflow: 'auto',
-    numberDecimals: spec.kind === 'bar' ? (spec.slug.startsWith('06_') ? 2 : 1) : null,
+    yAxisMin: spec.yMin, yAxisMax: spec.yMax, yAxisStep: spec.valueStep ?? null, showXTicks: false,
+    axisLineColor: '#A8B5C2', gridColor: spec.theme === 'gold' ? '#DED5C7' : '#D8E2EB', lineWidth: 3,
+    showZeroLine: ['48', '49', '56'].includes(spec.slug.slice(0, 2)), zeroLineColor: '#9D9284',
+    xAxisLabelRotate: 0, xAxisLabelOverflow: 'wrap', xAxisStep: spec.tickEvery ?? undefined,
+    barWidth: spec.kind === 'stacked-bar' ? 70 : 75,
+    seriesStyles: Object.fromEntries(measures.map((name, index) => [name, {
+      lineWidth: spec.rows.length > 45 ? 3.1 : 3.5,
+      showMarker: ['44', '47'].includes(spec.slug.slice(0, 2)) && name === 'Россия',
+      markerSize: 4,
+      lineType: spec.slug.startsWith('55_') && index === 1 ? 'dashed' : 'solid',
+    }])),
+    numberDecimals: spec.decimals ?? (spec.kind.endsWith('bar') ? (spec.slug.startsWith('06_') ? 2 : 1) : null),
   }
   for (const key of fontFields) {
     config[key] = { ...config[key], fontFamily: family, color: '#334B64' }
   }
-  config.titleText = { ...config.titleText, color: '#102C49', size: 30, weight: 700 }
+  config.titleText = { ...config.titleText, color: '#102C49', size: 33, weight: 700 }
   config.subtitleText = { ...config.subtitleText, size: 18 }
-  config.noteText = { ...config.noteText, size: 14 }
-  config.sourceText = { ...config.sourceText, size: 14, color: '#526D86' }
-  config.legendText = { ...config.legendText, size: 17 }
-  config.xAxisLabelText = { ...config.xAxisLabelText, size: spec.rows.length >= 15 ? 13 : 16 }
+  config.noteText = { ...config.noteText, size: 15 }
+  config.sourceText = { ...config.sourceText, size: 15, color: '#526D86' }
+  config.legendText = { ...config.legendText, size: 18 }
+  config.xAxisLabelText = { ...config.xAxisLabelText, size: spec.tickEvery ? 15 : spec.rows.length >= 15 ? 14 : 16 }
   config.yAxisLabelText = { ...config.yAxisLabelText, size: 15 }
   config.valueText = { ...config.valueText, size: 18 }
   return config
@@ -88,7 +100,7 @@ try {
   const { createDefaultChartConfig, getChartPlugin, renderScene } =
     await import(pathToFileURL(modulePath).href)
   await mkdir(output, { recursive: true })
-  for (const spec of chartSpecs) {
+  for (const spec of activeSpecs) {
     const [category, ...measures] = spec.columns
     const table = {
       name: spec.slug,
@@ -112,7 +124,7 @@ try {
       chart.dispose()
     }
   }
-  console.log('Rendered ' + chartSpecs.length + ' SVG charts via viiiz2')
+  console.log('Rendered ' + activeSpecs.length + ' SVG charts via viiiz2')
 } finally {
   await rm(scratch, { recursive: true, force: true })
 }

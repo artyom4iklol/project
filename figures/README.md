@@ -1,13 +1,13 @@
 # Графики
 
-43 графика подготовлен через viiiz2 с использованием HSE Sans. PNG размером 2400 × 1270 пикселей подходят для вставки в презентацию или текст. CSV можно открыть в viiiz2 для редактирования.
+56 графиков подготовлены через viiiz2 с использованием HSE Sans. PNG размером 2400 × 1270 пикселей подходят для вставки в презентацию или текст. CSV можно открыть в viiiz2 для редактирования.
 
-Для краткого доклада подойдут графики 1, 11, 13 и 20 по мировым данным и графики 36, 37 и 39 по Китаю. Графики 24, 28 и 29 относятся к дополнительному примеру Норвегии.
+Для доклада подойдут рисунки 1, 13 и 20 по мировым данным, 44, 49 и 51 по БРИКС-5 и G7, 37 и 42 по Китаю, 52 по Бразилии. Рисунки 24, 28 и 29 относятся к дополнительному кейсу Норвегии.
 
 | № | Тема | Файлы |
 | --- | --- | --- |
 | 1 | Доля доллара в мировых валютных резервах | [PNG](png/01_usd_reserve_share.png) · [CSV](input/01_usd_reserve_share.csv) |
-| 2 | Структура мировых валютных резервов | [PNG](png/02_reserve_currencies.png) · [CSV](input/02_reserve_currencies.csv) |
+| 2 | Валютная структура мировых резервов | [PNG](png/02_reserve_currencies.png) · [CSV](input/02_reserve_currencies.csv) |
 | 3 | Динамика недолларовых резервных валют | [PNG](png/03_reserve_alternatives.png) · [CSV](input/03_reserve_alternatives.csv) |
 | 4 | Объём долларовых активов в валютных резервах | [PNG](png/04_fx_reserve_amounts.png) · [CSV](input/04_fx_reserve_amounts.csv) |
 | 5 | Доля доллара при текущих и фиксированных курсах | [PNG](png/05_reserves_fixed_rates.png) · [CSV](input/05_reserves_fixed_rates.csv) |
@@ -47,5 +47,18 @@
 | 39 | Доля сделок с долларом по инструментам | [PNG](png/39_china_otc_usd_share.png) · [CSV](input/39_china_otc_usd_share.csv) |
 | 40 | Оборот фьючерсов USD/CNH на HKEX | [PNG](png/40_china_hkex_usdcnh_volume.png) · [CSV](input/40_china_hkex_usdcnh_volume.csv) |
 | 41 | Открытые позиции по фьючерсам USD/CNH | [PNG](png/41_china_hkex_usdcnh_open_interest.png) · [CSV](input/41_china_hkex_usdcnh_open_interest.csv) |
-| 42 | Доллар во внешних позициях банков Китая | [PNG](png/42_china_external_banks_usd.png) · [CSV](input/42_china_external_banks_usd.csv) |
+| 42 | Доля доллара во внешних позициях банков Китая | [PNG](png/42_china_external_banks_usd.png) · [CSV](input/42_china_external_banks_usd.csv) |
 | 43 | Доллар в валютных резервах Китая | [PNG](png/43_china_reserve_usd_disclosures.png) · [CSV](input/43_china_reserve_usd_disclosures.csv) |
+| 44 | Доля золота в резервах БРИКС-5 | [PNG](png/44_brics_gold_share.png) · [CSV](input/44_brics_gold_share.csv) |
+| 45 | Физические запасы золота в странах БРИКС-5 | [PNG](png/45_brics_gold_tonnes.png) · [CSV](input/45_brics_gold_tonnes.csv) |
+| 46 | Физические запасы золота в БРИКС-5 | [PNG](png/46_brics_gold_tonnes_index.png) · [CSV](input/46_brics_gold_tonnes_index.csv) |
+| 47 | Доля золота в резервах БРИКС-5 | [PNG](png/47_brics_gold_share_index.png) · [CSV](input/47_brics_gold_share_index.csv) |
+| 48 | Изменение золотого запаса БРИКС-5 | [PNG](png/48_brics_gold_stock_change.png) · [CSV](input/48_brics_gold_stock_change.csv) |
+| 49 | Вклад цены и количества в стоимость золота БРИКС-5 | [PNG](png/49_brics_gold_valuation.png) · [CSV](input/49_brics_gold_valuation.csv) |
+| 50 | Доля БРИКС-5 в запасах золота 86 стран | [PNG](png/50_brics_gold_share_panel.png) · [CSV](input/50_brics_gold_share_panel.csv) |
+| 51 | Золотые резервы БРИКС-5 и G7 | [PNG](png/51_brics_g7_gold_tonnes.png) · [CSV](input/51_brics_g7_gold_tonnes.csv) |
+| 52 | Доля доллара в резервах Бразилии | [PNG](png/52_brazil_usd_reserves.png) · [CSV](input/52_brazil_usd_reserves.csv) |
+| 53 | Евро, юань и золото в резервах Бразилии | [PNG](png/53_brazil_reserve_diversification.png) · [CSV](input/53_brazil_reserve_diversification.csv) |
+| 54 | Долларовые внешние позиции банков Китая | [PNG](png/54_china_external_banks_levels.png) · [CSV](input/54_china_external_banks_levels.csv) |
+| 55 | Концентрация мировых валютных резервов | [PNG](png/55_cofer_hhi.png) · [CSV](input/55_cofer_hhi.csv) |
+| 56 | Изменение запасов золота по странам БРИКС-5 и G7 | [PNG](png/56_gold_stock_change_by_country.png) · [CSV](input/56_gold_stock_change_by_country.csv) |
