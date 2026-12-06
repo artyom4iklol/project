@@ -6,6 +6,9 @@ import json
 import math
 from pathlib import Path
 
+from prepare_cofer import apply_cofer
+from prepare_time_series import apply_time_series
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 DERIVED = ROOT / "data" / "derived"
@@ -15,8 +18,6 @@ BRICS = dict(zip(("Brazil", "China", "India", "Russian Federation", "South Afric
 G7 = ("Canada", "France", "Germany", "Italy", "Japan", "United Kingdom", "United States of America")
 OZ_PER_TONNE = 1e6 / 31.1034768
 WGC = "WGC, Gold Reserves by Country. Квартальные срезы от 6 декабря 2026 г."
-COFER = "МВФ, COFER, выпуск от 30 сентября 2026 г."
-ECB = "ЕЦБ, The international role of the euro (2026), табл. A1."
 BCB = "Banco Central do Brasil, International Reserves Management Report (2026), табл. 2.1."
 SAFE = "SAFE, внешние активы и обязательства банковского сектора Китая."
 NAVY, TEAL, RED, GOLD, SLATE = "#184E83", "#007D78", "#993644", "#B77513", "#676C78"
@@ -76,6 +77,32 @@ def chart(slug, title, subtitle, columns, rows, note, source=WGC, *,
                 yMin=ymin, yMax=ymax, palette=list(colors), tickEvery=ticks)
 
 
+
+def apply_presentation(specs):
+    by_number = {int(s["slug"][:2]): s for s in specs.values()}
+    snapshot = read_rows("imf_fx_valuation_2025q2.csv")
+    first, fixed, current = (float(r["value_pct"]) for r in snapshot)
+    by_number[6].update(
+        columns=["Компонент", "Вклад"], title="Почему снизилась доля доллара во II квартале 2025 г.",
+        subtitle="Изменение доли в распределённых валютных резервах, п.п.",
+        rows=[["Валютные курсы", round(current - fixed, 2)],
+              ["Изменение при прежних курсах", round(fixed - first, 2)]],
+        yMin=-1.6, yMax=0, valueStep=0.4, decimals=2, palette=[RED],
+        note="Доля USD снизилась с 57,79% до 56,32%. Курсовой эффект объясняет 92% снижения.",
+    )
+    for number in (8, 9, 10):
+        spec = by_number[number]
+        quarters = {"2025 III кв.": "2025-09-30", "2025 I кв.": "2025-03-31"}
+        spec["rows"] = [[period + "-12-31" if period.isdecimal() else quarters.get(period, period), value]
+                        for period, value in spec["rows"]]
+        spec["columns"][0] = "Дата наблюдения"
+        spec.update(tickEvery=2, timeAxis=True, showMarkers=True, palette=[GOLD])
+    by_number[8].update(yMin=28, yMax=38, valueStep=2)
+    by_number[10]["subtitle"] = "На конец года, %. Последнее наблюдение — I квартал 2025 г."
+    by_number[56]["decimals"] = 2
+    return {by_number[n]["slug"] for n in (6, 8, 9, 10)}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--base", type=Path, default=FIGURES / "charts.json")
@@ -130,34 +157,11 @@ def main():
                 "brics5_share_86_pct", "g7_share_86_pct"],
                ([t, rnd(stock(t, BRICS)), rnd(stock(t, G7)), rnd(stock(t, universe)),
                  rnd(group_share(t, BRICS)), rnd(group_share(t, G7))] for t in group_periods))
-    fx = {r["period"]: r for r in read_rows("ecb_fx_reserves.csv") if r["measure"] == "share_current_pct"}
-    fx_stats = []
-    for y in range(2012, 2026):
-        r = fx["2025 Q4" if y == 2025 else str(y)]
-        known = [float(r[c]) for c in ("USD", "EUR", "JPY", "GBP", "CHF", "AUD", "CAD")]
-        lower = sum(s ** 2 for s in known)
-        fx_stats.append([str(y), rnd(lower), rnd(lower + (100 - sum(known)) ** 2)])
-    write_rows(DERIVED / "cofer_grouped_hhi.csv",
-               ["year", "lower_bound_fixed_groups", "upper_bound_fixed_groups"], fx_stats)
-
-    cofer = read_rows("imf_cofer_usd_quarterly.csv")
     brazil = read_rows("brazil_bcb_reserve_allocation.csv")
     banks = read_rows("china_safe_banking_usd_annual.csv")
     bank_pct = [[r["year"], rnd(100 * float(r["usd_assets_bn"]) / float(r["total_assets_usd_bn"])),
                  rnd(100 * float(r["usd_liabilities_bn"]) / float(r["total_liabilities_usd_bn"]))] for r in banks]
     base = {s["slug"]: s for s in json.loads(args.base.read_text(encoding="utf-8"))}
-    base["01_usd_reserve_share"] = chart(
-        "01_usd_reserve_share", "Доля доллара в мировых валютных резервах",
-        "2008–2026 гг., на конец квартала, %", ["Квартал", "USD"],
-        [[r["quarter"], float(r["usd_share_percent_calculated"])] for r in cofer],
-        "Пересчитанный ряд COFER. Последняя точка: II квартал 2026 г.",
-        COFER, ymin=50, ymax=70, ticks=8)
-    base["02_reserve_currencies"].update(
-        title="Валютная структура мировых резервов",
-        subtitle="2012–2025 гг., конец года, % валютных резервов", source=ECB,
-        note="Прочие: CNY, AUD, CAD, CHF и остаточная группа.",
-        columns=["Год", "USD", "EUR", "JPY", "GBP", "Прочие валюты"],
-        palette=[NAVY, TEAL, "#906995", "#628098", "#CCD9E5"])
     base["42_china_external_banks_usd"] = chart(
         "42_china_external_banks_usd", "Доля доллара во внешних позициях банков Китая",
         "2015–2025 гг., конец года, %", ["Год", "Активы", "Обязательства"], bank_pct,
@@ -224,8 +228,7 @@ def main():
               "По валюте номинирования внешних инструментов.", SAFE, colors=(NAVY, TEAL)),
         chart("55_cofer_hhi", "Концентрация мировых валютных резервов",
               "2012–2025 гг., конец года, пункты HHI", ["Год", "Нижняя граница", "Верхняя граница"],
-              fx_stats, "Семь фиксированных валют. Остаток включает юань и прочие валюты.",
-              ECB, colors=(NAVY, TEAL), ymin=3300, ymax=4700),
+              [], "", colors=(NAVY, TEAL), ymin=3300, ymax=4700),
         chart("56_gold_stock_change_by_country", "Где больше всего изменились запасы золота",
               "БРИКС-5 и G7, IV квартал 2013 г. – II квартал 2026 г., тонн",
               ["Страна", "Увеличение", "Сокращение"],
@@ -244,7 +247,6 @@ def main():
             spec["kind"] = "horizontal-bar"
             spec["yMax"] = {20: 110, 38: 160, 39: 110}[number]
     base["23_cny_usd_otc_pair"]["palette"] = [NAVY, RED]
-    base["02_reserve_currencies"]["note"] = "Прочие: CNY, AUD, CAD, CHF и остаточная группа. Доли округлены."
     for spec in additions:
         number = int(spec["slug"][:2])
         if 44 <= number <= 51 or number == 56:
@@ -258,11 +260,12 @@ def main():
         if number == 56:
             spec["showValues"] = True
     base.update({s["slug"]: s for s in additions})
+    updated_series = apply_time_series(base) | apply_cofer(base, write_rows) | apply_presentation(base)
     all_specs = sorted(base.values(), key=lambda s: s["slug"])
     assert len(all_specs) == 56
     keep = {s["slug"] for s in additions} | {"01_usd_reserve_share", "02_reserve_currencies", "42_china_external_banks_usd"}
     for spec in all_specs:
-        if spec["slug"] in keep:
+        if spec["slug"] in keep or spec["slug"] in updated_series:
             write_rows(FIGURES / "input" / (spec["slug"] + ".csv"), spec["columns"], spec["rows"])
     (FIGURES / "charts.json").write_text(json.dumps(all_specs, ensure_ascii=False, indent=2) + "\n")
     for t in ("2000-Q1", "2013-Q4", "2022-Q4", "2024-Q4", "2025-Q4", "2026-Q2", "2026-Q3"):
@@ -270,7 +273,6 @@ def main():
               "share", rnd(group_share(t, BRICS)) if t in group_periods else None,
               "chg", change.get(t), "price", rnd(price[t]))
     print("Shares", [(c, rnd(full["2026-Q3"][c][4])) for c in BRICS])
-    print("HHI", fx_stats[0], fx_stats[-1], "bank", bank_pct[0], bank_pct[-1])
 
 
 if __name__ == "__main__":

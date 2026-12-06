@@ -18,8 +18,8 @@
 
 Нужны Node.js и локальная копия [viiiz2, ветка sync/viiiz-scene-architecture](https://github.com/artyom4iklol/viiiz2/tree/sync/viiiz-scene-architecture) с зависимостями из её lock-файла. Используется интерфейс компилятора viiiz2 на коммите `64fd77c`.
 
-1. Запустить `python3 scripts/prepare_brics.py` для пересчёта сопоставимых рядов и обновления каталога. Если нужно отдельно пересобрать помесячные ряды SAFE, сначала запустить `python3 scripts/prepare_china.py`.
+1. Запустить `python3 scripts/prepare_brics.py` для пересчёта рядов WGC, COFER и SAFE и обновления входных данных графиков. Если нужно отдельно пересобрать помесячные ряды SAFE, сначала запустить `python3 scripts/prepare_china.py`.
 2. Запустить `node scripts/render_viiiz.mjs /путь/к/viiiz2` для экспорта SVG из `figures/charts.json`.
 3. Для повторного экспорта PNG запустить `python3 scripts/render_png.py /путь/к/viiiz2` в среде с PyQt6. Шрифт берётся из `public/fonts` локальной копии.
 
-[Актуальный квартальный ряд доллара в резервах](data/raw/imf_cofer_usd_quarterly.csv) дополняет срезы, использованные при построении графиков.
+Полная выгрузка МВФ и подготовленный квартальный ряд включены в репозиторий. [Экспорт COFER](data/raw/imf_cofer_2026q2.csv.gz) · [Квартальные доли и номиналы](data/derived/cofer_world_quarterly.csv)

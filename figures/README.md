@@ -8,10 +8,10 @@
 | --- | --- | --- |
 | 1 | Доля доллара в мировых валютных резервах | [PNG](png/01_usd_reserve_share.png) · [CSV](input/01_usd_reserve_share.csv) |
 | 2 | Валютная структура мировых резервов | [PNG](png/02_reserve_currencies.png) · [CSV](input/02_reserve_currencies.csv) |
-| 3 | Динамика недолларовых резервных валют | [PNG](png/03_reserve_alternatives.png) · [CSV](input/03_reserve_alternatives.csv) |
-| 4 | Объём долларовых активов в валютных резервах | [PNG](png/04_fx_reserve_amounts.png) · [CSV](input/04_fx_reserve_amounts.csv) |
+| 3 | Резервные валюты с долями ниже 10% | [PNG](png/03_reserve_alternatives.png) · [CSV](input/03_reserve_alternatives.csv) |
+| 4 | Динамика объёма мировых валютных резервов | [PNG](png/04_fx_reserve_amounts.png) · [CSV](input/04_fx_reserve_amounts.csv) |
 | 5 | Доля доллара при текущих и фиксированных курсах | [PNG](png/05_reserves_fixed_rates.png) · [CSV](input/05_reserves_fixed_rates.csv) |
-| 6 | Курсовая переоценка доли USD во II квартале 2025 г. | [PNG](png/06_fx_valuation_episode.png) · [CSV](input/06_fx_valuation_episode.csv) |
+| 6 | Вклад валютных курсов в снижение доли USD во II квартале 2025 г. | [PNG](png/06_fx_valuation_episode.png) · [CSV](input/06_fx_valuation_episode.csv) |
 | 7 | Изменение валютной структуры резервов в 2026 г. | [PNG](png/07_reserves_latest.png) · [CSV](input/07_reserves_latest.csv) |
 | 8 | Физический объём официальных запасов золота | [PNG](png/08_gold_tonnes.png) · [CSV](input/08_gold_tonnes.csv) |
 | 9 | Рыночная стоимость официальных запасов золота | [PNG](png/09_gold_value.png) · [CSV](input/09_gold_value.csv) |
@@ -62,3 +62,11 @@
 | 54 | Долларовые внешние позиции банков Китая | [PNG](png/54_china_external_banks_levels.png) · [CSV](input/54_china_external_banks_levels.csv) |
 | 55 | Концентрация мировых валютных резервов | [PNG](png/55_cofer_hhi.png) · [CSV](input/55_cofer_hhi.csv) |
 | 56 | Изменение запасов золота по странам БРИКС-5 и G7 | [PNG](png/56_gold_stock_change_by_country.png) · [CSV](input/56_gold_stock_change_by_country.csv) |
+
+## Разметка и частота наблюдений
+
+Рендерер использует метрики HSE Sans для ширины текста. Верхняя легенда выравнивается по левой границе области построения, боковая по её верхней границе. Цвета наносятся небольшими линиями или точками в соответствии с типом графика. Редкие опубликованные срезы помечаются точками. Примеры оформления: [ONS, Chart elements](https://service-manual.ons.gov.uk/data-visualisation/build-specifications/chart-elements) · [Datawrapper, Line charts](https://www.datawrapper.de/docs/how-to-create-a-line-chart) · [«Эконс», графики золотых резервов](https://econs.online/articles/details/pochemu-tsentralnye-banki-pokupayut-zoloto/).
+
+Полная выгрузка COFER даёт 106 кварталов в рисунках 1, 2 и 4. Рисунок 3 начинается с IV квартала 2016 г., когда МВФ выделил юань, а рисунок 55 – с IV квартала 2012 г., когда появились отдельные ряды для AUD и CAD. Биржевые графики 25–26 содержат 74 квартала BIS. Рисунки 32–35 построены по 106 месяцам SAFE, 42 и 54 – по 43 кварталам SAFE.
+
+Внебиржевые графики BIS показывают апрельские срезы раз в три года. Валютный состав резервов Бразилии и выбранная статистика HKEX приводятся на годовой частоте. На рисунках 8–10 годовые наблюдения мировых золотых резервов и дополнительная точка 2025 г. расположены на календарной оси. [Методология](../data/README.md) · [Команды сборки](../README.md#повторное-построение-графиков)
