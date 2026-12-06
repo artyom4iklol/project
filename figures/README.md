@@ -62,3 +62,11 @@
 | 54 | Долларовые внешние позиции банков Китая | [PNG](png/54_china_external_banks_levels.png) · [CSV](input/54_china_external_banks_levels.csv) |
 | 55 | Концентрация мировых валютных резервов | [PNG](png/55_cofer_hhi.png) · [CSV](input/55_cofer_hhi.csv) |
 | 56 | Изменение запасов золота по странам БРИКС-5 и G7 | [PNG](png/56_gold_stock_change_by_country.png) · [CSV](input/56_gold_stock_change_by_country.csv) |
+
+## Разметка и частота наблюдений
+
+Рендерер использует метрики HSE Sans для ширины текста. Верхняя легенда выравнивается по левой границе области построения, боковая по её верхней границе. Цвета наносятся небольшими линиями или точками в соответствии с типом графика. Редкие опубликованные срезы помечаются точками. Примеры оформления: [ONS, Chart elements](https://service-manual.ons.gov.uk/data-visualisation/build-specifications/chart-elements) · [Datawrapper, Line charts](https://www.datawrapper.de/docs/how-to-create-a-line-chart) · [«Эконс», графики золотых резервов](https://econs.online/articles/details/pochemu-tsentralnye-banki-pokupayut-zoloto/).
+
+После подготовки данных экспорт использует все 74 квартала BIS в рисунках 25–26, 106 месяцев SAFE в рисунках 32–35 и 43 квартала SAFE в рисунках 42 и 54. Биржевые ряды отражают агрегированные наблюдения BIS, валютный состав резервов Бразилии по отчётам BCB публикуется на конец года. Частота указывается у каждого рисунка.
+
+Эта ветка сохраняет опубликованные PNG до запуска новой сборки. Подготовка данных и экспорт выполняются последовательно по командам в [README](../README.md).

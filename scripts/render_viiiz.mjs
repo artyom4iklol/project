@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { useHseMetrics } from './hse_text_metrics.mjs'
 
 const checkout = process.argv[2]
 if (!checkout) throw new Error('Usage: node scripts/render_viiiz.mjs /path/to/viiiz2')
@@ -10,6 +11,7 @@ const viiiz = resolve(checkout)
 const require = createRequire(resolve(viiiz, 'package.json'))
 const { rolldown } = await import(pathToFileURL(require.resolve('rolldown')).href)
 const echarts = require('echarts')
+await useHseMetrics(echarts, viiiz)
 const chartSpecs = JSON.parse(await readFile(new URL('../figures/charts.json', import.meta.url), 'utf8'))
 const selected = new Set(process.argv.slice(3))
 const activeSpecs = selected.size ? chartSpecs.filter(spec => selected.has(spec.slug.slice(0, 2))) : chartSpecs
@@ -56,6 +58,7 @@ function makeConfig(defaults, spec, category, measures) {
     title: spec.title, subtitle: spec.subtitle, note: spec.note, source: spec.source,
     showTitle: true, showSubtitle: true, showNote: Boolean(spec.note), showSource: true,
     showLegend: measures.length > 1, legendPosition: spec.legendPosition ?? 'top',
+    legendMarker: spec.kind === 'line' ? 'auto' : 'circle',
     showValues: spec.showValues ?? (['bar', 'horizontal-bar'].includes(spec.kind) && spec.rows.length <= 8),
     missingMode: 'gap',
     palette: chartColors, color: chartColors[0],
@@ -66,7 +69,8 @@ function makeConfig(defaults, spec, category, measures) {
     barWidth: spec.kind === 'stacked-bar' ? 70 : 75,
     seriesStyles: Object.fromEntries(measures.map((name, index) => [name, {
       lineWidth: spec.rows.length > 45 ? 3.1 : 3.5,
-      showMarker: ['44', '47'].includes(spec.slug.slice(0, 2)) && name === 'Россия',
+      showMarker: (spec.kind === 'line' && spec.rows.length <= 14) ||
+        (['44', '47'].includes(spec.slug.slice(0, 2)) && name === 'Россия'),
       markerSize: 4,
       lineType: spec.slug.startsWith('55_') && index === 1 ? 'dashed' : 'solid',
     }])),
@@ -79,11 +83,30 @@ function makeConfig(defaults, spec, category, measures) {
   config.subtitleText = { ...config.subtitleText, size: 18 }
   config.noteText = { ...config.noteText, size: 15 }
   config.sourceText = { ...config.sourceText, size: 15, color: '#526D86' }
-  config.legendText = { ...config.legendText, size: 18 }
+  config.legendText = { ...config.legendText, size: 18, align: 'left' }
   config.xAxisLabelText = { ...config.xAxisLabelText, size: spec.tickEvery ? 15 : spec.rows.length >= 15 ? 14 : 16 }
   config.yAxisLabelText = { ...config.yAxisLabelText, size: 15 }
   config.valueText = { ...config.valueText, size: 18 }
   return config
+}
+
+function alignLegend(option) {
+  const legend = option.legend
+  const grid = option.grid
+  if (!legend?.show || !grid) return
+  const vertical = legend.orient === 'vertical'
+  legend.padding = 0
+  legend.itemWidth = 20
+  legend.itemHeight = 8
+  legend.itemGap = vertical ? 12 : 20
+  if (vertical) {
+    legend.top = grid.top
+  } else {
+    legend.left = grid.left
+    legend.width = width - grid.left - grid.right
+    // The library reserves the legend row. Keep each label intact within that row.
+    legend.formatter = name => name
+  }
 }
 
 const scratch = await mkdtemp(resolve(tmpdir(), 'viiiz-reserves-'))
@@ -111,6 +134,7 @@ try {
     const config = makeConfig(createDefaultChartConfig(), spec, category, measures)
     const option = renderScene(getChartPlugin(spec.kind).compile(table, config))
     option.animation = false
+    alignLegend(option)
     option.textStyle = { ...option.textStyle, fontFamily: family }
     const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height })
     try {

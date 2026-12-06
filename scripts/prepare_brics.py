@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 
+from prepare_time_series import apply_time_series
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 DERIVED = ROOT / "data" / "derived"
@@ -258,11 +260,12 @@ def main():
         if number == 56:
             spec["showValues"] = True
     base.update({s["slug"]: s for s in additions})
+    updated_series = apply_time_series(base)
     all_specs = sorted(base.values(), key=lambda s: s["slug"])
     assert len(all_specs) == 56
     keep = {s["slug"] for s in additions} | {"01_usd_reserve_share", "02_reserve_currencies", "42_china_external_banks_usd"}
     for spec in all_specs:
-        if spec["slug"] in keep:
+        if spec["slug"] in keep or spec["slug"] in updated_series:
             write_rows(FIGURES / "input" / (spec["slug"] + ".csv"), spec["columns"], spec["rows"])
     (FIGURES / "charts.json").write_text(json.dumps(all_specs, ensure_ascii=False, indent=2) + "\n")
     for t in ("2000-Q1", "2013-Q4", "2022-Q4", "2024-Q4", "2025-Q4", "2026-Q2", "2026-Q3"):
