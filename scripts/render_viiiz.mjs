@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { useHseMetrics } from './hse_text_metrics.mjs'
+import { alignVerticalAxisText, applyPublicationAxes, hasPercentAxis, periodAxis, placeSignedBarLabels, valueScale } from './publication_axes.mjs'
 
 const checkout = process.argv[2]
 if (!checkout) throw new Error('Usage: node scripts/render_viiiz.mjs /path/to/viiiz2')
@@ -39,7 +40,7 @@ function escapeXml(value) {
   })[character])
 }
 
-function makeConfig(defaults, spec, category, measures) {
+function makeConfig(defaults, spec, category, measures, scale, periods) {
   const assigned = new Set(spec.palette.filter(Boolean))
   const chartColors = measures.map((_, index) => {
     if (spec.palette[index]) return spec.palette[index]
@@ -48,9 +49,10 @@ function makeConfig(defaults, spec, category, measures) {
     return available ?? palette[index % palette.length]
   })
   const isRange = spec.kind === 'range-line'
+  const horizontal = spec.kind.startsWith('horizontal-')
   const config = {
     ...defaults,
-    kind: spec.kind, barOrientation: spec.kind.startsWith('horizontal-') ? 'horizontal' : 'vertical', xField: category, yField: measures[0], yFields: measures,
+    kind: spec.kind, barOrientation: horizontal ? 'horizontal' : 'vertical', xField: category, yField: measures[0], yFields: measures,
     preferredDataSelection: { xField: category, yFields: measures, seriesField: '' },
     canvasWidth: width, canvasHeight: height, autoFitCanvas: false,
     canvasBackground: spec.theme === 'gold' ? '#FBF8F3' : '#FFFFFF', canvasMarginLeft: 66, canvasMarginRight: 49,
@@ -63,13 +65,22 @@ function makeConfig(defaults, spec, category, measures) {
     showValues: spec.showValues ?? (['bar', 'horizontal-bar'].includes(spec.kind) && spec.rows.length <= 8),
     missingMode: 'gap',
     palette: chartColors, color: chartColors[0],
-    yAxisMin: spec.yMin, yAxisMax: spec.yMax, yAxisStep: spec.valueStep ?? null, showXTicks: false,
-    axisLineColor: '#A8B5C2', gridColor: spec.theme === 'gold' ? '#DED5C7' : '#D8E2EB', lineWidth: 3,
-    showZeroLine: ['06', '48', '49', '56'].includes(spec.slug.slice(0, 2)), zeroLineColor: '#9D9284',
-    xAxisLabelRotate: 0, xAxisLabelOverflow: 'wrap', xAxisStep: spec.tickEvery ?? undefined,
+    yAxisMin: scale.min, yAxisMax: scale.max, yAxisStep: scale.step,
+    showXTicks: Boolean(periods), tickLength: 4, xAxisLabelGap: 11, yAxisLabelGap: 12,
+    axisLineColor: '#8B9EB0', gridColor: spec.theme === 'gold' ? '#DED5C7' : '#D8E2EB', lineWidth: 3,
+    showVerticalGrid: horizontal, showHorizontalGrid: !horizontal,
+    showZeroLine: spec.kind.endsWith('bar') && scale.min < 0, zeroLineColor: '#8B8174',
+    xAxisLabelRotate: 0, xAxisLabelOverflow: periods ? 'truncate' : 'wrap',
+    xAxisStep: spec.tickEvery ?? undefined,
+    numberSuffix: !horizontal && hasPercentAxis(spec) ? ' %' : '',
+    xAxisNumberSuffix: horizontal && hasPercentAxis(spec) ? ' %' : '',
+    valueLabelAffixesLinked: false,
     barWidth: spec.kind === 'stacked-bar' ? 70 : 75,
     dateAxisStepUnit: spec.timeAxis ? 'year' : 'auto',
     dateLabelFormat: spec.timeAxis ? 'year-full' : 'auto',
+    ...(spec.timeAxis ? {
+      xAxisMin: spec.rows[0][0] + 'T00:00:00', xAxisMax: spec.rows.at(-1)[0] + 'T00:00:00',
+    } : {}),
     ...(isRange ? {
       rangeLowerField: measures[0], rangeUpperField: measures[1],
       intervalFillMode: 'custom', intervalFillColor: '#6E9FC3', intervalFillOpacity: 0.28,
@@ -91,8 +102,8 @@ function makeConfig(defaults, spec, category, measures) {
   config.noteText = { ...config.noteText, size: 15 }
   config.sourceText = { ...config.sourceText, size: 15, color: '#526D86' }
   config.legendText = { ...config.legendText, size: 18, align: 'left' }
-  config.xAxisLabelText = { ...config.xAxisLabelText, size: spec.tickEvery ? 15 : spec.rows.length >= 15 ? 14 : 16 }
-  config.yAxisLabelText = { ...config.yAxisLabelText, size: 15 }
+  config.xAxisLabelText = { ...config.xAxisLabelText, size: 17 }
+  config.yAxisLabelText = { ...config.yAxisLabelText, size: 17 }
   config.valueText = { ...config.valueText, size: 18 }
   return config
 }
@@ -136,23 +147,27 @@ try {
       name: spec.slug,
       columns: spec.columns,
       textColumns: spec.timeAxis ? [] : [category],
+      ...(spec.timeAxis ? { timeProfiles: { [category]: { frequency: 'annual', label: 'Годовые', confidence: 100, source: 'intervals' } } } : {}),
       rows: spec.rows.map(row => Object.fromEntries(spec.columns.map((column, index) => [column, spec.timeAxis && index === 0 ? new Date(row[0] + "T00:00:00") : row[index]]))),
     }
-    const config = makeConfig(createDefaultChartConfig(), spec, category, measures)
+    const scale = valueScale(spec)
+    const periods = periodAxis(spec)
+    const config = makeConfig(createDefaultChartConfig(), spec, category, measures, scale, periods)
     const option = renderScene(getChartPlugin(spec.kind).compile(table, config))
     option.animation = false
     alignLegend(option)
-    if (spec.slug.startsWith('56_')) {
-      const integer = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
-      option.xAxis.axisLabel.formatter = value => integer.format(value)
-    }
+    applyPublicationAxes(option, spec, scale, periods, width)
+    if (scale.min < 0 && config.showValues) placeSignedBarLabels(option, config.barOrientation === 'horizontal')
     option.textStyle = { ...option.textStyle, fontFamily: family }
     const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height })
     try {
       chart.setOption(option)
       const title = '<title>' + escapeXml(spec.title) + '</title>'
       const description = '<desc>' + escapeXml(spec.subtitle + '. ' + spec.source) + '</desc>'
-      const svg = chart.renderToSVGString().replace(/(<svg\b[^>]*>)/, '$1' + title + description)
+      const svg = alignVerticalAxisText(chart.renderToSVGString())
+        .replace(/(<svg\b[^>]*>)/, '$1' + title + description)
+        .replace(/style="font: (normal|italic) (\d+) ([\d.]+)px HSE Sans"/g,
+          'style="font-style:$1;font-weight:$2;font-size:$3px;font-family:HSE Sans;"')
       if (!svg.includes(family) || !svg.includes('<path')) throw new Error('Empty or unstyled chart: ' + spec.slug)
       await writeFile(resolve(output, spec.slug + '.svg'), svg)
     } finally {
