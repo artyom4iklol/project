@@ -43,7 +43,8 @@ def select_lbs(r):
 
 def select_ids(r):
     if (r[0] == "Q" and r[2] in ("3P", "US", "CN") and r[4] == "3P"
-            and r[6] in ("1", "2", "B", "J") and r[8:16:2] == ["1", "C", "A", "A"]
+            and r[6] in ("1", "2", "B", "J", "E", "G", "I", "K")
+            and r[8:16:2] == ["1", "C", "A", "A"]
             and r[16] in ("USD", "TO1", "EUR", "EU1", "CNY", "GBP", "JPY")
             and r[18:28:2] == ["A"] * 5 and r[28] == "I"):
         return r[2], r[6], r[16]
@@ -97,19 +98,35 @@ def debt_table(ids):
     for (area, sector, currency), world in ids.items():
         if area == "3P" and (us := ids.get(("US", sector, currency))) is not None:
             portfolios["ex_US", sector, currency] = {t: world[t] - us[t] for t in world.keys() & us.keys()}
+    for (area, sector, currency), finance in list(portfolios.items()):
+        if sector == "B" and (nonfinance := portfolios.get((area, "J", currency))) is not None:
+            portfolios[area, "corporate", currency] = {
+                t: finance[t] + nonfinance[t] for t in finance.keys() & nonfinance.keys()
+            }
+    sectors = {"1": "all_issuers", "2": "general_government", "B": "financial_corporations",
+               "J": "non_financial_corporations", "E": "private_banks",
+               "G": "private_other_financial_institutions", "I": "public_banks",
+               "K": "public_other_financial_institutions",
+               "corporate": "financial_and_non_financial_corporations"}
     for (area, sector, currency), vals in sorted(portfolios.items()):
         total = portfolios.get((area, sector, "TO1"), {})
-        sector_name = {"1": "all_issuers", "2": "general_government", "B": "financial_corporations",
-                       "J": "non_financial_corporations"}[sector]
+        region = {"3P": "BIS_3P", "US": "united_states", "CN": "china", "ex_US": "BIS_3P_minus_US"}[area]
+        components = ("B", "J") if sector == "corporate" else (sector,)
+        issuer_codes = ("3P", "US") if area == "ex_US" else (area,)
+        source_keys = " minus ".join(
+            "(" + " + ".join(f"Q:{code}:3P:{s}:1:C:A:A:{currency}:A:A:A:A:A:I"
+                             for s in components) + ")"
+            for code in issuer_codes
+        )
+        formula = "3P minus US" if area == "ex_US" else "reported"
+        if sector == "corporate":
+            formula += "; financial + non-financial corporations"
         for period, amount in sorted(vals.items()):
             benchmark = total.get(period)
-            region = {"3P": "BIS_3P", "US": "united_states", "CN": "china", "ex_US": "BIS_3P_minus_US"}[area]
-            source_key = "+".join(f"Q:{code}:3P:{sector}:1:C:A:A:{currency}:A:A:A:A:A:I"
-                                  for code in (("3P", "US") if area == "ex_US" else (area,)))
-            rows.append([period, region, sector_name, "ALL" if currency == "TO1" else currency,
+            rows.append([period, region, sectors[sector], "ALL" if currency == "TO1" else currency,
                          round(amount / 1000, 6), round(benchmark / 1000, 6) if benchmark is not None else None,
                          round(100 * amount / benchmark, 7) if benchmark else None,
-                         "3P minus US" if area == "ex_US" else "reported", source_key])
+                         formula, source_keys])
     write("bis_ids_quarterly.csv", ["quarter", "issuer_residence", "issuer_sector", "denomination",
                                   "outstanding_usd_bn", "all_currency_usd_bn", "share_pct",
                                   "calculation", "bis_series_keys"], rows)
