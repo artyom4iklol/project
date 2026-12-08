@@ -1,0 +1,15 @@
+quarter,denominator,currency,share_pct,amount_usd_bn,source_url
+2025-Q4,total_external_debt,CNY,55,1292.2,https://www.safe.gov.cn/en/2026/0327/2408.html
+2025-Q4,total_external_debt,foreign_currencies_including_SDR,45,1036.6,https://www.safe.gov.cn/en/2026/0327/2408.html
+2025-Q4,registered_foreign_currency_external_debt,USD,76,,https://www.safe.gov.cn/en/2026/0327/2408.html
+2025-Q4,registered_foreign_currency_external_debt,EUR,9,,https://www.safe.gov.cn/en/2026/0327/2408.html
+2025-Q4,registered_foreign_currency_external_debt,JPY,4,,https://www.safe.gov.cn/en/2026/0327/2408.html
+2025-Q4,registered_foreign_currency_external_debt,HKD,6,,https://www.safe.gov.cn/en/2026/0327/2408.html
+2025-Q4,registered_foreign_currency_external_debt,SDR_and_other,5,,https://www.safe.gov.cn/en/2026/0327/2408.html
+2026-Q2,total_external_debt,CNY,56,1403.8,https://www.safe.gov.cn/en/2026/0929/2454.html
+2026-Q2,total_external_debt,foreign_currencies_including_SDR,44,1094.4,https://www.safe.gov.cn/en/2026/0929/2454.html
+2026-Q2,registered_foreign_currency_external_debt,USD,76,,https://www.safe.gov.cn/en/2026/0929/2454.html
+2026-Q2,registered_foreign_currency_external_debt,EUR,9,,https://www.safe.gov.cn/en/2026/0929/2454.html
+2026-Q2,registered_foreign_currency_external_debt,HKD,6,,https://www.safe.gov.cn/en/2026/0929/2454.html
+2026-Q2,registered_foreign_currency_external_debt,JPY,4,,https://www.safe.gov.cn/en/2026/0929/2454.html
+2026-Q2,registered_foreign_currency_external_debt,SDR_and_other,5,,https://www.safe.gov.cn/en/2026/0929/2454.html
