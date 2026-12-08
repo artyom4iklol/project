@@ -1,0 +1,11 @@
+year_end,portfolio,asset_or_subportfolio,nok_bn,share_pct
+2024,Norges_Bank_FX_reserves_net,equity_portfolio,157.081,19.90887199
+2024,Norges_Bank_FX_reserves_net,fixed_income_portfolio,601.1,76.18504436
+2024,Norges_Bank_FX_reserves_net,petroleum_buffer_portfolio,30.819,3.90608365
+2025,Norges_Bank_FX_reserves_net,equity_portfolio,164.148,21.92226483
+2025,Norges_Bank_FX_reserves_net,fixed_income_portfolio,563.403,75.24349836
+2025,Norges_Bank_FX_reserves_net,petroleum_buffer_portfolio,21.222,2.83423681
+2025,GPFG_fund_allocation,equities,,71.3
+2025,GPFG_fund_allocation,fixed_income,,26.5
+2025,GPFG_fund_allocation,unlisted_real_estate,,1.7
+2025,GPFG_fund_allocation,unlisted_renewable_infrastructure,,0.4
